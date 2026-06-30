@@ -1,0 +1,92 @@
+:root {
+    --sidebar-w: 240px;
+
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+
+    --sidebar-bg: #111827;
+    --sidebar-hover: rgba(255,255,255,0.08);
+    --sidebar-active: rgba(37, 99, 235, 0.25);
+
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+
+    --bg: #e8e6e6;
+
+    --text: #0f172a;
+    --text-muted: #64748b;
+
+    --border: #e2e8f0;
+
+    --radius: 18px;
+
+    --shadow:
+        0 4px 12px rgba(15, 23, 42, 0.06),
+        0 10px 30px rgba(15, 23, 42, 0.08);
+
+    --shadow-lg:
+        0 20px 50px rgba(0, 0, 0, 0.18);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    background: #e8e6e6;
+    -webkit-font-smoothing: antialiased;
+}
+
+#content-wrapper {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 768px) {
+
+    .app-sidebar {
+        left: -260px;
+    }
+
+    .app-sidebar.show {
+        left: 0;
+    }
+
+    #content-wrapper {
+        margin-left: 0;
+    }
+
+    #sidebarToggleTop {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .main-content {
+        padding: 16px;
+    }
+
+    .app-topbar {
+        padding: 0 16px;
+    }
+
+    .table {
+        min-width: 1200px;
+    }
+
+    .page-heading {
+        font-size: 17px;
+    }
+}
+
+.viewer-disabled {
+    pointer-events: none;
+    opacity: 0.5;
+    cursor: not-allowed !important;
+}

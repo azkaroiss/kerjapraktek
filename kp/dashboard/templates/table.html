@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_tags %}
+
+{% block title %}Data Table{% endblock %}
+{% block page_title %}Manajemen Data{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/table.css' %}">
+
+<div class="card shadow-sm mb-4" id="table-section">
+    <div class="card-body p-4">
+
+        <!-- HEADER TABLE : SHOW ENTRIES + SEARCH + EXPORT/TAMBAH -->
+        <div class="mb-4">
+
+            <!-- BARIS 1 -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap:10px;">
+                
+                <!-- SHOW ENTRIES -->
+                <div class="d-flex align-items-center" style="gap:5px;">
+                    <span style="font-weight:400; font-size:15px; color:#676767;">Show</span>
+
+                    <select id="perPageSelect" class="form-control"
+                        style="width:65px; height:30px; font-size:15px; padding:2px 10px;">
+                        {% for n in per_page_options %}
+                            <option value="{{ n }}" {% if per_page == n %}selected{% endif %}>{{ n }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <span style="font-weight:400; font-size:15px; color:#676767;">entries</span>
+                </div>
+
+                <!-- BUTTON -->
+                <div class="d-flex align-items-center" style="gap:10px;">
+
+                    <a href="{% url 'export_excel' %}"
+                    class="btn btn-success px-3"
+                    style="
+                            font-size:14px;
+                            font-weight:600;
+                            height:35px;
+                            display:flex;
+                            align-items:center;
+                            line-height: 1;
+                    ">
+                        <i class="fas fa-file-excel mr-1"></i> Export Excel
+                    </a>
+
+                <a
+                    {% if request.user.is_authenticated %}
+                        href="{% url 'add_data' %}"
+                    {% endif %}
+                    class="btn btn-primary px-3 {% if not request.user.is_authenticated %}viewer-disabled{% endif %}"
+                    style="
+                            font-size:14px;
+                            font-weight:600;
+                            height:35px;
+                            display:flex;
+                            align-items:center;
+                            line-height: 1;
+                    ">
+                        <i class="fas fa-plus mr-1"></i> Tambah Data
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- BARIS 2 (SEARCH) -->
+            <form id="searchForm" method="GET"
+                class="d-flex align-items-center"
+                style="gap:10px;">
+
+                <span style="font-weight:400; font-size:15px; color:#676767;">
+                    Search:
+                </span>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    name="search"
+                    value="{{ search }}"
+                    class="form-control"
+                    style="max-width:250px; height:37px; font-size:15px;"
+                >   
+
+                <input
+                    type="hidden"
+                    id="hiddenPerPage"
+                    name="per_page"
+                    value="{{ per_page }}"
+                >
+
+                <button 
+                    type="submit" 
+                    class="btn btn-primary"
+                    style="height:37px; font-size: 15px;"
+                    >
+                    Search
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0 text-center" style="font-size:14px;">
+                <thead class="bg-light">
+                    <tr>
+                        {% for field in fields %}
+                        <th class="text-dark"> {{ field.verbose_name }} </th>
+                        {% endfor %}
+                        <th width="110" class="text-center text-dark"> Action </th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+
+                    {% for row in data %}
+                    <tr>
+
+                        {% for field in fields %}
+
+                            {% if field.name == 'detail_reject' %}
+
+                            <td style="
+                                width:150px;
+                                min-width:150px;
+                                max-width:150px;
+                                padding:4px 8px;
+                                vertical-align:middle;
+                                border-color:#eef2f7;
+                            ">
+
+                                {% with val=row|display:field.name %}
+                                    {% if val %}
+                                        <span class="detail-reject-cell"
+                                            onclick="openRejectPopup(this)"
+                                            data-full="{{ val|escapejs }}">
+                                            {{ val }}
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
+
+                            </td>
+
+                            {% else %}
+
+                            <td style="
+                                padding:4px 8px;
+                                vertical-align:middle;
+                                border-color:#eef2f7;
+                                white-space:nowrap;
+                            ">
+                                {{ row|display:field.name|default_if_none:"" }}
+                            </td>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                        <!-- ACTION -->
+                        <td class="text-center">
+
+                            <!-- EDIT -->
+                            <a
+                                {% if request.user.is_authenticated %}
+                                    href="{% url 'edit_data' row.id %}?page={{ data.number }}&per_page={{ per_page }}&search={{ search }}"
+                                {% endif %}
+                                class="btn btn-sm btn-light {% if not request.user.is_authenticated %}viewer-disabled{% endif %}"
+                                style="
+                                    width:32px;
+                                    height:32px;
+                                    border-radius:10px;
+                                    border:1px solid #e5e7eb;
+                                    display:inline-flex;
+                                    align-items:center;
+                                    justify-content:center;
+                                "
+                            >
+                                <i class="fas fa-edit text-warning"></i>
+                            </a>
+
+                            <!-- DELETE -->
+                            <button
+                                class="btn btn-sm btn-light {% if not request.user.is_authenticated %}viewer-disabled{% endif %}"
+                                {% if request.user.is_authenticated %}
+                                    data-toggle="modal"
+                                    data-target="#deleteModal{{ row.id }}"
+                                {% endif %}
+                                style="
+                                    width:32px;
+                                    height:32px;
+                                    border-radius:10px;
+                                    border:1px solid #e5e7eb;
+                                    display:inline-flex;
+                                    align-items:center;
+                                    justify-content:center;
+                                "
+                            >
+                                <i class="fas fa-trash text-danger"></i>
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    <!-- DELETE MODAL -->
+                    <div class="modal fade" id="deleteModal{{ row.id }}" tabindex="-1">
+
+                        <div class="modal-dialog modal-dialog-centered">
+
+                            <div class="modal-content border-0 shadow-lg"
+                                style="border-radius:14px; overflow:hidden;">
+
+                                <div class="modal-header bg-danger text-white py-3">
+
+                                    <h5 class="modal-title font-weight-bold mb-0">
+                                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                                        Konfirmasi Hapus
+                                    </h5>
+
+                                    <button
+                                        type="button"
+                                        class="close text-white"
+                                        data-dismiss="modal"
+                                    >
+                                        &times;
+                                    </button>
+
+                                </div>
+
+                                <div class="modal-body p-4">
+
+                                    <p class="font-weight-bold mb-3">
+                                        Konfirmasi penghapusan data ini?
+                                    </p>
+
+                                    <div class="bg-light rounded p-3">
+
+                                        <p class="mb-1">
+                                            <strong>Site Type:</strong>
+                                            {{ row.site_type }}
+                                        </p>
+
+                                        <p class="mb-1">
+                                            <strong>Site Name:</strong>
+                                            {{ row.site_name }}
+                                        </p>
+
+                                        <p class="mb-1">
+                                            <strong>New XL ID:</strong>
+                                            {{ row.new_xl_id }}
+                                        </p>
+
+                                        <p class="mb-0">
+                                            <strong>TP ID:</strong>
+                                            {{ row.tp_id }}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="modal-footer border-0 px-4 pb-4 pt-0">
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-light px-4"
+                                        data-dismiss="modal"
+                                        style="
+                                            border-radius:10px;
+                                            border:1px solid #dbe2ea;
+                                            font-weight:600;
+                                        "
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <form method="post"
+                                        action="{% url 'delete_data' row.id %}">
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-danger px-4"
+                                            style="
+                                                border-radius:10px;
+                                                font-weight:600;
+                                            "
+                                        >
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="{{ fields|length|add:1 }}"
+                            class="text-center text-muted py-4">
+                            Tidak ada data
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINATION + ENTRIES INFO -->
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div id="entriesInfo" style="font-size:15px; font-weight:400; color:#6b7280;">
+                Showing {{ data.start_index }} to {{ data.end_index }} of {{ data.paginator.count }} entries
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm align-items-center">
+                    {% if data.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link px-3 py-2 text-dark" href="?page={{ data.previous_page_number }}&per_page={{ per_page }}&search={{ search }}"> &lt; </a>
+                    </li>
+                    {% endif %}
+
+                    {% with total=data.paginator.num_pages current=data.number %}
+                    <!-- Page 1 -->
+                    <li class="page-item {% if current == 1 %}active{% endif %}">
+                        {% if current == 1 %}
+                            <span class="page-link px-3 py-2 bg-primary border-primary text-white"> 1 </span>
+                        {% else %}
+                            <a class="page-link px-3 py-2 text-secondary" href="?page=1&per_page={{ per_page }}&search={{ search }}"> 1 </a>
+                        {% endif %}
+                    </li>
+
+                    <!-- Left Ellipsis -->
+                    {% if current > 4 %}
+                    <li class="page-item disabled">
+                        <span class="page-link px-3 py-2 text-secondary">...</span>
+                    </li>
+                    {% endif %}
+
+                    <!-- Sliding Window -->
+                    {% for num in data.paginator.page_range %}
+                        {% if num > 1 and num < total %}
+                            {% if num >= current|add:"-1" and num <= current|add:"1" %}
+                                <li class="page-item {% if num == current %}active{% endif %}">
+                                    {% if num == current %}
+                                        <span class="page-link px-3 py-2 bg-primary border-primary text-white"> {{ num }} </span>
+                                    {% else %}
+                                        <a class="page-link px-3 py-2 text-secondary" href="?page={{ num }}&per_page={{ per_page }}&search={{ search }}"> {{ num }} </a>
+                                    {% endif %}
+                                </li>
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+
+                    <!-- Right Ellipsis -->
+                    {% if current < total|add:"-3" %}
+                    <li class="page-item disabled">
+                        <span class="page-link px-3 py-2 text-secondary">...</span>
+                    </li>
+                    {% endif %}
+
+                    <!-- Last Page -->
+                    {% if total > 1 %}
+                    <li class="page-item {% if current == total %}active{% endif %}">
+                        {% if current == total %}
+                            <span class="page-link px-3 py-2 bg-primary border-primary text-white"> {{ total }} </span>
+                        {% else %}
+                            <a class="page-link px-3 py-2 text-secondary" href="?page={{ total }}&per_page={{ per_page }}&search={{ search }}"> {{ total }} </a>
+                        {% endif %}
+                    </li>
+                    {% endif %}
+                    {% endwith %}
+
+                    {% if data.has_next %}
+                    <li class="page-item">
+                        <a class="page-link px-3 py-2 text-dark" href="?page={{ data.next_page_number }}&per_page={{ per_page }}&search={{ search }}"> &gt; </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+
+    </div>
+</div>
+
+<div id="rejectPopupOverlay" onclick="closeRejectPopup()">
+
+    <div class="reject-popup" onclick="event.stopPropagation()">
+
+        <div class="reject-popup-header">
+
+            <strong class="reject-popup-title">
+                DETAIL REJECT
+            </strong>
+
+            <button class="reject-popup-close"
+                    onclick="closeRejectPopup()">
+                &times;
+            </button>
+
+        </div>
+
+        <p id="rejectPopupContent"></p>
+
+    </div>
+
+</div>
+
+<script src="{% static 'js/table.js' %}"></script>
+
+{% endblock %}

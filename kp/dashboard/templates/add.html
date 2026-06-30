@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Tambah Data{% endblock %}
+{% block page_title %}Manajemen Data{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/form.css' %}">
+
+<div class="app-card">
+
+    <!-- HEADER -->
+    <div class="card-body border-bottom">
+
+        <div class="d-flex align-items-center" style="gap:20px; line-height:1;">
+
+            <a href="{% url 'table' %}"
+               style="
+                    color:#111827;
+                    font-size:18px;
+                    text-decoration:none;
+                    display:flex;
+                    align-items:center;
+                ">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+
+            <h4 class="mb-0 font-weight-bold">
+                Tambah Data
+            </h4>
+
+        </div>
+
+    </div>
+
+    <!-- FORM -->
+    <div class="card-body">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="row">
+
+                {% for field in fields %}
+
+                    {% if field.name == "site_type" %}
+                    <div class="col-12">
+                        <h5 class="section-title">Site Information</h5>
+                    </div>
+                    {% endif %}
+
+                    {% if field.name == "team_leader" %}
+                    <div class="col-12">
+                        <hr class="section-divider">
+                        <h5 class="section-title">DO & Team Information</h5>
+                    </div>
+                    {% endif %}
+
+                    {% if field.name == "do_release" %}
+                    <div class="col-12">
+                        <hr class="section-divider">
+                        <h5 class="section-title">Implementation Status</h5>
+                    </div>
+                    {% endif %}
+
+                    {% if field.name == "ehs_activity" %}
+                    <div class="col-12">
+                        <hr class="section-divider">
+                        <h5 class="section-title">EHS & Pre-Install Status</h5>
+                    </div>
+                    {% endif %}
+
+                    {% if field.name == "dismantle_date" %}
+                    <div class="col-12">
+                        <hr class="section-divider">
+                        <h5 class="section-title">Dismantle Status</h5>
+                    </div>
+                    {% endif %}
+
+                    {% if field.name == "bft_data" %}
+                    <div class="col-12">
+                        <hr class="section-divider">
+                        <h5 class="section-title">Supporting Document Status</h5>
+                    </div>
+                    {% endif %}
+
+                    {% if field.name == "aor_start_date" %}
+                    <div class="col-12">
+                        <hr class="section-divider">
+                        <h5 class="section-title">AOR Status</h5>
+                    </div>
+                    {% endif %}
+
+                    {% if field.name == "atp_ran_iepms_start_date" %}
+                    <div class="col-12">
+                        <hr class="section-divider">
+                        <h5 class="section-title">ATP Status</h5>
+                    </div>
+                    {% endif %}
+
+                    {% if field.name != "id" %}
+
+                    <div class="col-lg-3 col-md-6 mb-3">
+
+                        <label class="mb-2">
+                            {{ field.verbose_name }}
+                        </label>
+
+                        {% if field.get_internal_type == "DateField" %}
+
+                            <input
+                                type="date"
+                                name="{{ field.name }}"
+                                class="form-control"
+                            >
+
+                        {% elif field.choices and field.choices|length > 1 %}
+
+                            <select
+                                name="{{ field.name }}"
+                                class="form-control"
+                            >
+                                <option value="">--</option>
+
+                                {% for value, label in field.choices %}
+                                    <option value="{{ value }}">
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                        {% else %}
+
+                            <input
+                                type="text"
+                                name="{{ field.name }}"
+                                class="form-control"
+                            >
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+            <!-- ACTION BUTTON -->
+            <div class="d-flex justify-content-end mt-4" style="gap:10px;">
+
+                <a href="{% url 'table' %}"
+                   class="btn btn-light px-4"
+                   style="
+                        border-radius:10px;
+                        border:1px solid #dbe2ea;
+                        font-weight:600;
+                        height:44px;
+                        display:flex;
+                        align-items:center;
+                   ">
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary px-4"
+                    style="
+                        height:44px;
+                        border-radius:10px;
+                        font-weight:600;
+                    "
+                >
+                    <i class="fas fa-plus mr-2"></i>
+                    Submit Data
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

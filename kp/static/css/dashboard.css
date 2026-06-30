@@ -1,0 +1,30 @@
+.progress-track {
+    height: 12px !important;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: var(--w);
+    background: var(--c);
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+.activity-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: var(--dot);
+}
+
+.activity-label {
+    color: var(--label);
+    font-weight: 600;
+}
